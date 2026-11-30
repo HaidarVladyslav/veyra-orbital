@@ -23,7 +23,9 @@ Run the tests, typecheck and lint for every workspace you touched before saying 
 ## Backend (`backend/`)
 
 - Express 5, TypeScript (NodeNext ESM: relative imports end in `.js`), Zod 4, `pg`.
-- `DATABASE_URL` → hosted Postgres (Neon/Supabase/Railway). Without it (and NODE_ENV ≠ production) the
+- Database is Neon (project linked via root `neon.ts`; `neon env pull` writes root `.env.local`, which backend
+  scripts load before `backend/.env`). Pooled `DATABASE_URL` for app traffic, direct `DATABASE_URL_UNPOOLED` for
+  migrations/seed (`withSchemaConnection` in `src/db/connect.ts`). Keep the `pg` driver (long-running server). Without it (and NODE_ENV ≠ production) the
   server uses embedded PGlite in `.data/pglite`. Both sit behind the `Database` / `Queryable` interface in `src/db/database.ts`.
 - One module per booking step in `src/modules/{missions,cabins,bookings}`, each with:
   `*.routes.ts` (HTTP only) → `*.service.ts` (rules, transactions) → `*.repository.ts` (SQL), plus

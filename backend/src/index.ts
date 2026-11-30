@@ -1,7 +1,7 @@
 import { createApp } from './app.js';
 import { loadConfig } from './config.js';
 import { createServices } from './container.js';
-import { connectDatabase } from './db/connect.js';
+import { connectDatabase, withSchemaConnection } from './db/connect.js';
 import { migrate } from './db/migrations/index.js';
 import { seedDemoData } from './db/seed.js';
 
@@ -9,9 +9,11 @@ async function main() {
   const config = loadConfig();
   const db = await connectDatabase(config);
 
-  const applied = await migrate(db);
-  if (applied.length > 0) console.log(`Applied migrations: ${applied.join(', ')}`);
-  if (config.seedOnStart && (await seedDemoData(db))) console.log('Seeded demo missions and cabins');
+  await withSchemaConnection(config, db, async (schemaDb) => {
+    const applied = await migrate(schemaDb);
+    if (applied.length > 0) console.log(`Applied migrations: ${applied.join(', ')}`);
+    if (config.seedOnStart && (await seedDemoData(schemaDb))) console.log('Seeded demo missions and cabins');
+  });
 
   const app = createApp({ services: createServices({ db }), corsOrigin: config.corsOrigin });
   const server = app.listen(config.port, () => {

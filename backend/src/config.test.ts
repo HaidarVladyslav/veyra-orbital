@@ -7,6 +7,7 @@ describe('loadConfig', () => {
       port: 3001,
       nodeEnv: 'development',
       databaseUrl: undefined,
+      databaseUrlUnpooled: undefined,
       pgliteDataDir: '.data/pglite',
       corsOrigin: '*',
       seedOnStart: true,
@@ -16,12 +17,14 @@ describe('loadConfig', () => {
   it('reads values from the environment', () => {
     const config = loadConfig({
       PORT: '8080',
-      DATABASE_URL: ' postgres://u:p@host/db ',
+      DATABASE_URL: ' postgres://u:p@host-pooler/db ',
+      DATABASE_URL_UNPOOLED: 'postgres://u:p@host/db',
       CORS_ORIGIN: 'https://a.example, https://b.example',
       SEED_ON_START: 'false',
     });
     expect(config.port).toBe(8080);
-    expect(config.databaseUrl).toBe('postgres://u:p@host/db');
+    expect(config.databaseUrl).toBe('postgres://u:p@host-pooler/db');
+    expect(config.databaseUrlUnpooled).toBe('postgres://u:p@host/db');
     expect(config.corsOrigin).toEqual(['https://a.example', 'https://b.example']);
     expect(config.seedOnStart).toBe(false);
   });

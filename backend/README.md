@@ -4,11 +4,16 @@ Express 5 + PostgreSQL. Powers the 4-step booking form: **mission date → cabin
 
 ## Setup
 
+The project is linked to Neon (`neon.ts` in the repo root). To pull the database credentials:
+
 ```bash
-cp .env.example .env     # set DATABASE_URL to your Neon / Supabase / Railway Postgres
-npm run db:seed          # apply migrations + insert demo missions & cabins
-npm run dev
+neon login && neon env pull   # writes DATABASE_URL + DATABASE_URL_UNPOOLED to ../.env.local
+npm run dev                   # migrations + demo seed run automatically on start
 ```
+
+The backend scripts load `../.env.local` first and then `backend/.env`, which overrides it. App queries use the
+pooled `DATABASE_URL`; migrations and seeding use the direct `DATABASE_URL_UNPOOLED`, as Neon recommends. For
+another host, set `DATABASE_URL` in `backend/.env` instead (`cp .env.example .env`).
 
 Without `DATABASE_URL` (and `NODE_ENV` ≠ `production`) the server falls back to an embedded
 [PGlite](https://pglite.dev) Postgres stored in `.data/pglite`, so it runs with zero setup.
