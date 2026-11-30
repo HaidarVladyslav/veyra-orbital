@@ -11,7 +11,7 @@ export function Footer() {
   }, [])
 
   return (
-    <footer className="border-t border-neutral-800 px-6 py-10 text-center text-sm text-neutral-500">
+    <footer className="border-t border-neutral-800 px-6 py-10 text-center text-sm text-neutral-400">
       Backend: <code className="text-neutral-300">{apiStatus}</code>
     </footer>
   )

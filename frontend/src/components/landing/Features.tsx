@@ -12,13 +12,15 @@ export function Features() {
 
   useGSAP(
     () => {
-      gsap.utils.toArray<HTMLElement>('[data-feature]').forEach((el) => {
-        gsap.from(el, {
-          y: 80,
-          opacity: 0,
-          duration: 0.9,
-          ease: 'power3.out',
-          scrollTrigger: { trigger: el, start: 'top 85%' },
+      gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.utils.toArray<HTMLElement>('[data-feature]').forEach((el) => {
+          gsap.from(el, {
+            y: 80,
+            opacity: 0,
+            duration: 0.9,
+            ease: 'power3.out',
+            scrollTrigger: { trigger: el, start: 'top 85%' },
+          })
         })
       })
     },
@@ -26,7 +28,7 @@ export function Features() {
   )
 
   return (
-    <section ref={root} className="mx-auto grid max-w-5xl gap-6 px-6 py-32 md:grid-cols-3">
+    <section ref={root} className="mx-auto grid max-w-5xl gap-6 px-5 py-24 sm:px-8 md:grid-cols-3 md:py-32">
       {features.map((f) => (
         <article key={f.title} data-feature className="rounded-2xl border border-neutral-800 bg-neutral-900 p-8">
           <h3 className="text-xl font-semibold">{f.title}</h3>

@@ -1,6 +1,7 @@
 import Lenis from 'lenis'
 import { useEffect, type ReactNode } from 'react'
 import { gsap, ScrollTrigger } from '../lib/gsap'
+import { registerLenis } from '../lib/scroll'
 
 // Lenis smooth scrolling, driven by GSAP's ticker so ScrollTrigger stays in sync.
 export function SmoothScroll({ children }: { children: ReactNode }) {
@@ -9,6 +10,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
 
     const lenis = new Lenis()
     lenis.on('scroll', ScrollTrigger.update)
+    registerLenis(lenis)
 
     const tick = (time: number) => lenis.raf(time * 1000)
     gsap.ticker.add(tick)
@@ -16,6 +18,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
 
     return () => {
       gsap.ticker.remove(tick)
+      registerLenis(null)
       lenis.destroy()
     }
   }, [])
