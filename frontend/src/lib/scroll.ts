@@ -16,3 +16,9 @@ export function setScrollLocked(value: boolean) {
   if (value) lenis?.stop()
   else lenis?.start()
 }
+
+/** Smoothly scrolls to `el` via Lenis when active, otherwise natively. */
+export function scrollToElement(el: HTMLElement, offset = -24) {
+  if (lenis) lenis.scrollTo(el, { offset })
+  else el.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+}

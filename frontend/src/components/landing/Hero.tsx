@@ -150,8 +150,8 @@ export function Hero() {
             A placeholder tagline that tells visitors what this is in one line.
           </p>
           <div data-hero-fade className="mt-8 flex flex-wrap justify-center gap-3 sm:mt-10 sm:gap-4">
-            <a href="#" className="rounded-full bg-white px-6 py-3 font-medium text-neutral-950 hover:bg-indigo-100">
-              Get started
+            <a href="#reserve" className="rounded-full bg-white px-6 py-3 font-medium text-neutral-950 hover:bg-indigo-100">
+              Reserve a seat
             </a>
             <a href="#" className="rounded-full border border-white/20 px-6 py-3 font-medium hover:bg-white/5">
               Learn more
