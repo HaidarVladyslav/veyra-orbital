@@ -57,7 +57,13 @@ export function Footer() {
       </div>
 
       <div className="mx-auto mt-16 flex max-w-6xl flex-col gap-4 border-t border-white/10 pt-8 text-sm text-neutral-400 sm:flex-row sm:items-center sm:justify-between">
-        <p>© {YEAR} Veyra Orbital. A concept project.</p>
+        <div className="space-y-1">
+          <p>© {YEAR} Veyra Orbital. A concept project.</p>
+          <p className="text-xs text-neutral-500">
+            Planet sounds: Mercury — ESA/BepiColombo/ISA &amp; MTM, sonification by C. Magnafico (IAPS/INAF), CC BY-SA 3.0
+            IGO · Earth — Science@NASA and NASA Goddard Space Flight Center · Mars — NASA/JPL-Caltech · Venus — synthesized.
+          </p>
+        </div>
         <a href="#top" className="hover:text-white">
           Back to top ↑
         </a>
