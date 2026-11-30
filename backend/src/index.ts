@@ -1,16 +1,33 @@
-import cors from 'cors';
-import express from 'express';
+import { createApp } from './app.js';
+import { loadConfig } from './config.js';
+import { createServices } from './container.js';
+import { connectDatabase } from './db/connect.js';
+import { migrate } from './db/migrations/index.js';
+import { seedDemoData } from './db/seed.js';
 
-const app = express();
-const PORT = Number(process.env.PORT) || 3001;
+async function main() {
+  const config = loadConfig();
+  const db = await connectDatabase(config);
 
-app.use(cors());
-app.use(express.json());
+  const applied = await migrate(db);
+  if (applied.length > 0) console.log(`Applied migrations: ${applied.join(', ')}`);
+  if (config.seedOnStart && (await seedDemoData(db))) console.log('Seeded demo missions and cabins');
 
-app.get('/api/health', (_req, res) => {
-  res.json({ status: 'ok', timestamp: new Date().toISOString() });
-});
+  const app = createApp({ services: createServices({ db }), corsOrigin: config.corsOrigin });
+  const server = app.listen(config.port, () => {
+    console.log(`Backend listening on http://localhost:${config.port}`);
+  });
 
-app.listen(PORT, () => {
-  console.log(`Backend listening on http://localhost:${PORT}`);
+  const shutdown = () => {
+    server.close(() => {
+      db.close().finally(() => process.exit(0));
+    });
+  };
+  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', shutdown);
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
 });
