@@ -16,7 +16,7 @@ const SMALL_STARS = [
   [430, 150], [470, 210], [520, 140], [610, 180], [660, 230], [690, 160], [450, 300], [700, 300], [560, 120],
 ] as const
 
-function CabinArt({ className }: { className?: string }) {
+export function CabinArt({ className }: { className?: string }) {
   const id = useId()
   return (
     <svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMid meet" className={className} aria-hidden>
@@ -75,7 +75,7 @@ function CabinArt({ className }: { className?: string }) {
   )
 }
 
-function CupolaArt({ className }: { className?: string }) {
+export function CupolaArt({ className }: { className?: string }) {
   const id = useId()
   const spokes = Array.from({ length: 6 }, (_, i) => {
     const a = (Math.PI / 3) * i + Math.PI / 6
