@@ -113,7 +113,7 @@ export function GuestStep({ mission, cabin, defaultValues, onBack, onQuoted, onR
           <fieldset key={i} className="mt-6 rounded-2xl border border-neutral-800 p-5 sm:p-6">
             <legend className="px-2 font-medium">
               Guest {i + 1}
-              {i === 0 && <span className="text-neutral-500"> · lead guest</span>}
+              {i === 0 && <span className="text-neutral-400"> · lead guest</span>}
             </legend>
             <div className="grid gap-5 sm:grid-cols-2">
               <TextField

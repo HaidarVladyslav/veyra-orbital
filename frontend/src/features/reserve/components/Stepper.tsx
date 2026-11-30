@@ -22,7 +22,7 @@ export function Stepper({ current, canGoTo, onSelect }: StepperProps) {
                 className={`h-1 w-full rounded-full ${isDone || isCurrent ? 'bg-indigo-400' : 'bg-neutral-800'}`}
               />
               <span className="mt-3 flex items-center gap-2 text-left text-xs sm:text-sm">
-                <span className={`font-mono ${isCurrent ? 'text-indigo-300' : 'text-neutral-500'}`}>0{i + 1}</span>
+                <span className={`font-mono ${isCurrent ? 'text-indigo-300' : 'text-neutral-400'}`}>0{i + 1}</span>
                 <span className={`hidden sm:inline ${isCurrent ? 'text-white' : 'text-neutral-400'}`}>{step.label}</span>
               </span>
             </>

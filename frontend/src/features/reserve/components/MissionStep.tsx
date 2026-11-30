@@ -80,9 +80,9 @@ export function MissionStep({ selected, onContinue }: MissionStepProps) {
                     <span>
                       {mission.fromPricePerGuestCents !== null && (
                         <>
-                          <span className="text-neutral-500">from </span>
+                          <span className="text-neutral-400">from </span>
                           <span className="font-medium">{formatMoney(mission.fromPricePerGuestCents)}</span>
-                          <span className="text-neutral-500"> per guest</span>
+                          <span className="text-neutral-400"> per guest</span>
                         </>
                       )}
                     </span>

@@ -171,7 +171,7 @@ export function StationExplorer() {
 function Loading() {
   return (
     <div className="absolute inset-0 grid place-items-center">
-      <span className="font-mono text-xs tracking-[0.3em] text-neutral-500 uppercase">Loading station…</span>
+      <span className="font-mono text-xs tracking-[0.3em] text-neutral-400 uppercase">Loading station…</span>
     </div>
   )
 }

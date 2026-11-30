@@ -14,7 +14,7 @@ function Section({ title, step, onEdit, children }: { title: string; step: StepI
   return (
     <section className="border-b border-neutral-800 py-5 first:pt-0 last:border-0">
       <div className="mb-2 flex items-center justify-between">
-        <h4 className="text-sm tracking-wider text-neutral-500 uppercase">{title}</h4>
+        <h4 className="text-sm tracking-wider text-neutral-400 uppercase">{title}</h4>
         {onEdit && (
           <button
             type="button"
@@ -54,7 +54,7 @@ export function BookingSummary({ quote, onEdit }: BookingSummaryProps) {
             {guests.map((g, i) => (
               <li key={i}>
                 {g.firstName} {g.lastName}
-                <span className="text-neutral-500">
+                <span className="text-neutral-400">
                   {' '}
                   · born {formatDate(g.dateOfBirth)} · {countryName(g.nationality)}
                 </span>

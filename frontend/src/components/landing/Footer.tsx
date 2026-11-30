@@ -59,7 +59,7 @@ export function Footer() {
       <div className="mx-auto mt-16 flex max-w-6xl flex-col gap-4 border-t border-white/10 pt-8 text-sm text-neutral-400 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">
           <p>© {YEAR} Veyra Orbital. Veyra Orbital is a fictional company.</p>
-          <p className="text-xs text-neutral-500">
+          <p className="text-xs text-neutral-400">
             Hero sound: “Earth’s Song”, chorus radio waves recorded by NASA’s Van Allen Probes — Science@NASA and NASA
             Goddard Space Flight Center.
           </p>

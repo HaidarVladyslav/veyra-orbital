@@ -126,7 +126,7 @@ export function CabinStep({ mission, guestCount, selected, onGuestCountChange, o
                     <span className="block text-lg font-semibold">
                       {formatMoney(cabin.pricePerGuestCents * guestCount)}
                     </span>
-                    <span className="block text-sm text-neutral-500">
+                    <span className="block text-sm text-neutral-400">
                       {formatMoney(cabin.pricePerGuestCents)} per guest · up to {pluralize(cabin.maxGuests, 'guest')}
                     </span>
                     <span className="mt-2 block text-sm text-neutral-400">{reason ?? 'Available'}</span>

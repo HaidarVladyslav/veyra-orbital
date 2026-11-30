@@ -28,7 +28,7 @@ function FieldShell({ id, label, error, hint, className = '', children }: FieldS
         </p>
       ) : (
         hint && (
-          <p id={`${id}-hint`} className="text-sm text-neutral-500">
+          <p id={`${id}-hint`} className="text-sm text-neutral-400">
             {hint}
           </p>
         )

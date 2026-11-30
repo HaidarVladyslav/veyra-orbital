@@ -49,7 +49,7 @@ export function Faq() {
           </h2>
           <p className="mt-4 text-neutral-400">
             Anything else? Write to our concierge at{' '}
-            <a href="mailto:concierge@veyra.example" className="text-indigo-300 underline-offset-4 hover:underline">
+            <a href="mailto:concierge@veyra.example" className="text-indigo-300 underline decoration-indigo-300/50 underline-offset-4 hover:decoration-indigo-300">
               concierge@veyra.example
             </a>
             .

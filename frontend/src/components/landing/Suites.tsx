@@ -144,7 +144,7 @@ export function Suites() {
               <li key={item}>{item}</li>
             ))}
           </ul>
-          <p className="mt-4 text-sm text-neutral-500">
+          <p className="mt-4 text-sm text-neutral-400">
             Prices exclude 8% launch taxes. Nothing is charged online — a reservation holds your suite, and your
             personal advisor arranges the rest.
           </p>

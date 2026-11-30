@@ -46,6 +46,8 @@ Run the tests, typecheck and lint for every workspace you touched before saying 
   (`components/SmoothScroll.tsx`); use `src/lib/scroll.ts` to lock scrolling or scroll to an element.
   Every animation needs a `prefers-reduced-motion` path (see `journey/JourneyStatic.tsx`).
 - Must work from 375 to 1920px with no sideways scrolling. Keep mobile fast: no per-frame blur filters, and lazy-load heavy code (three.js).
+- Text needs 4.5:1 contrast: on the dark background use `text-neutral-400` or lighter for readable text
+  (`neutral-500` fails), and underline links inside running text instead of marking them by colour alone.
 - Hero sound: `src/lib/earthSound.ts` (Web Audio) loops NASA's "Earth's Song" radio chorus. Off by default; it only
   starts from the toggle click (browsers need a user gesture) and loads the clip only then. The clip lives in
   `public/audio/earth/`; its source is credited in `CREDITS.md` there and in the footer. Add a credit whenever you add
