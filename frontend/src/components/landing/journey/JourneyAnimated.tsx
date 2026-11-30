@@ -165,7 +165,7 @@ export function JourneyAnimated() {
   )
 
   return (
-    <section ref={root} aria-label="The journey" className="relative h-svh overflow-hidden bg-neutral-950">
+    <section ref={root} id="journey" aria-label="The journey" className="relative h-svh overflow-hidden bg-neutral-950">
       {/* Stars (oversized so they can parallax) */}
       <div data-stars className="absolute inset-x-0 -top-[20%] h-[140%] will-change-transform">
         <Stars className="size-full" />

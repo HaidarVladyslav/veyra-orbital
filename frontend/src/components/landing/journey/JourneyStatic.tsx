@@ -15,7 +15,7 @@ const frames: Record<number, Frame> = {
 // Reduced-motion version of the journey: same story, no pinning, no animation.
 export function JourneyStatic() {
   return (
-    <section aria-label="The journey" className="mx-auto max-w-6xl space-y-20 px-5 py-24 sm:px-8 lg:space-y-28">
+    <section id="journey" aria-label="The journey" className="mx-auto max-w-6xl space-y-20 px-5 py-24 sm:px-8 lg:space-y-28">
       {chapters.map((c, i) => {
         const frame = frames[i]
         return (

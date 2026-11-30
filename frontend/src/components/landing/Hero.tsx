@@ -153,7 +153,7 @@ export function Hero() {
             <a href="#reserve" className="rounded-full bg-white px-6 py-3 font-medium text-neutral-950 hover:bg-indigo-100">
               Reserve a seat
             </a>
-            <a href="#" className="rounded-full border border-white/20 px-6 py-3 font-medium hover:bg-white/5">
+            <a href="#journey" className="rounded-full border border-white/20 px-6 py-3 font-medium hover:bg-white/5">
               Learn more
             </a>
           </div>
