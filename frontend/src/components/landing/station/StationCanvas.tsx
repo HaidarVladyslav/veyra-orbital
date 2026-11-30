@@ -3,6 +3,18 @@ import { useEffect, useLayoutEffect, useMemo, useRef, type ReactNode, type RefOb
 import * as THREE from 'three'
 import { MODULES, type ModuleId } from './modules'
 
+/*
+ * @react-three/fiber 9.x (latest stable) still creates a `THREE.Clock` in its store, which three r183+
+ * reports as deprecated on every Canvas mount. It's harmless and not in our code, so drop exactly that
+ * message and forward everything else unchanged. Remove once R3F switches to `THREE.Timer` (v10).
+ */
+const forwardConsole = THREE.getConsoleFunction()
+THREE.setConsoleFunction((type: 'log' | 'warn' | 'error', message: string, ...params: unknown[]) => {
+  if (type === 'warn' && message.startsWith('THREE.Clock: This module has been deprecated')) return
+  if (forwardConsole) forwardConsole(type, message, ...params)
+  else console[type](message, ...params)
+})
+
 export type FocusRequest = { id: ModuleId; n: number } | null
 
 export type StationCanvasProps = {
