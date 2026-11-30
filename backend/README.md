@@ -45,7 +45,7 @@ Booking request body:
 
 ```json
 {
-  "missionId": "aurora-01",
+  "missionId": "vo-01",
   "cabinId": "panorama-suite",
   "contact": { "email": "ada@example.com", "phone": "+44 20 7946 0958" },
   "guests": [{ "firstName": "Ada", "lastName": "Lovelace", "dateOfBirth": "1990-05-17", "nationality": "GB" }],

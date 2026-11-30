@@ -1,5 +1,8 @@
 # AI notes
 
+**Live site:** https://veyra-orbital.vercel.app (frontend on Vercel) · **API:** https://veyra-orbital.onrender.com
+(Node.js on Render) · **Database:** PostgreSQL on Neon
+
 I used **Claude Code** (in VS Code) as my main tool for the whole project. I wrote the requirements, made the product and
 architecture decisions, and reviewed the results. Claude wrote most of the code, ran the tests, and checked the UI in a headless browser.
 
@@ -9,8 +12,12 @@ I ran **two Claude Code sessions in parallel** on the same repo, so frontend and
 
 | Session | Parts |
 | --- | --- |
-| Landing | Project scaffold (Vite + React 19, Express 5, npm workspaces); choosing GSAP + ScrollTrigger + Lenis; intro and hero; the pinned launch → orbit → station → return story; the station interior tour (cabins, views, experiences); the 3D station explorer (three.js) with hover preview cards; mission tiers; animated FAQ; footer; hoverable planets in the hero (real planet colours, name labels, and real NASA/ESA planet sounds behind a sound toggle); responsive and performance passes (checked with Lighthouse) |
+| Landing | Project scaffold (Vite + React 19, Express 5, npm workspaces); choosing GSAP + ScrollTrigger + Lenis; intro and hero; the pinned launch → orbit → station → return story; the station interior tour (cabins, views, experiences); the 3D station explorer (three.js) with hover preview cards; the tiers section; animated FAQ; footer; hero sound (NASA's "Earth's Song" behind an off-by-default toggle); responsive, performance and accessibility passes (checked with Lighthouse) |
 | Booking | Backend API and PostgreSQL schema for the multi-step form; unit and HTTP tests; hosting setup (Neon/Supabase/Railway); the frontend "Reserve a seat" flow with validation, loading, error and success states, and its tests; this file and `CLAUDE.md` |
+
+Late in the project I had all copy and data checked against the brief again. That pass replaced invented content
+with the brief's single product (seven nights aboard a private station, first flights 2031): the tiers became the
+Orbit, Panorama and Commander Suites, and the backend catalogue became twelve 2031 departures.
 
 How I worked with it:
 - **I gave requirements, not code.** I pasted the task brief section by section and let Claude propose a plan. Then I steered:
@@ -33,11 +40,6 @@ How I worked with it:
 5. *"can u start setup for frontend? [Reserve a seat requirements] what is best place to have it"*. Claude recommended an
    in-page `#reserve` section after the Journey over a modal or a separate route, explained why, and built it.
 
-6. *"do they have like 'sounds of planet anywhere used'? - if yes, can we add?"*. Claude researched what exists
-   (Perseverance microphone audio from Mars, NASA's "Earth's Song", ESA BepiColombo sonifications for Mercury and Venus),
-   asked me to choose between real recordings and synthesized tones and how sound should be switched on, then trimmed
-   and loudness-matched the clips and credited every source.
-
 The project conventions Claude follows are in [CLAUDE.md](CLAUDE.md).
 
 ## Where Claude got it wrong, and how it was fixed
@@ -59,14 +61,17 @@ The project conventions Claude follows are in [CLAUDE.md](CLAUDE.md).
 - **Tests crashed in jsdom.** GSAP's ScrollTrigger calls `window.matchMedia`, which jsdom lacks. A polyfill was added to the test setup.
 - **Parallel sessions lost track of the branch.** The booking session created `feature/booking-api` for its commit. The
   landing session kept committing and reporting "on `main`", but its commits landed on the feature branch, so `main`
-  fell behind. The fix is to fast-forward `main` (`git checkout main && git merge --ff-only feature/booking-api`).
-  `CLAUDE.md` now tells every session to check and report the actual branch before committing.
-- **Planet labels were hidden behind the headline.** The first version drew each planet's name inside the orbit layer,
-  so a planet passing behind "Beyond orbit." had its label covered. Claude caught this in a headless screenshot and moved
-  the label to a layer above the text.
-- **Not every planet has a usable recording.** ESA's Venus flyby audio is only published on SoundCloud, with no file to
-  download, so Venus uses a synthesized tone that is labelled "Synthesized" in the UI. ESA's licence for the Mercury clip
-  (CC BY-SA 3.0 IGO or ESA Standard Licence) still has to be confirmed before a commercial launch.
+  fell behind. `main` was fast-forwarded, and `CLAUDE.md` now tells every session to check and report the actual
+  branch before committing.
+- **Content drifted from the brief.** Claude filled gaps with invented content: four orbiting planets with their own
+  sounds in the hero, and three "missions" of 3, 7 and 10 days including a lunar flyby. The brief describes one product,
+  a week-long stay aboard a station in low Earth orbit. Reviewing against the brief caught this, and the realignment pass
+  replaced it with the Earth-focused hero, the three suites and the 2031 departures.
+- **The live site fell behind the code.** A deploy was skipped because the commit author wasn't linked to the hosting
+  account, so the live frontend served an older build while the API already had the 2031 catalogue. A final check of the
+  live site against `main` caught it.
+- **Small accessibility misses.** Lighthouse on the live site flagged grey text just under the 4.5:1 contrast ratio and a
+  link that was only distinguishable by colour. Both were fixed, along with a missing early connection to the API host.
 - **A test claims more than it proves.** The "5 bookings at once can't oversell" test runs on PGlite, which has a
   single connection, so it can't truly race. The row lock (`SELECT … FOR UPDATE`) only gets a real test against hosted Postgres.
 
@@ -79,5 +84,7 @@ The project conventions Claude follows are in [CLAUDE.md](CLAUDE.md).
   - Section order (station explorer before "Reserve a seat")
   - Asking for hover previews and the FAQ animation
 - Reviewing Claude's plans and results, and accepting, redirecting or rejecting them.
-- Git remote setup, the GitHub repository, and the `DATABASE_URL` / hosting configuration.
-- _TODO (author): list any code you edited by hand, e.g. copy, colors or animation timings._
+- Git remote setup, the GitHub repository, and the hosting accounts and configuration (Vercel, Render, Neon,
+  `DATABASE_URL`, `VITE_API_URL`).
+- No code was edited by hand: every commit in the history was made through Claude Code and carries a
+  `Co-Authored-By: Claude` line. My part was the requirements, the decisions above, and review.
