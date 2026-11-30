@@ -2,8 +2,12 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 const faqs = [
   {
+    q: 'When are the first flights?',
+    a: 'Veyra Station welcomes its first guests in 2031. Departures leave every two weeks from 14 March to 15 August 2031, and every stay is seven nights aboard.',
+  },
+  {
     q: 'Do I need to be an astronaut?',
-    a: 'No. Every mission starts with a two-week ground programme covering safety, zero-g movement and emergency drills. Our crew handle flying and operations — you just need to enjoy the view.',
+    a: 'No. Every stay begins with a two-week ground programme covering safety, moving in zero gravity and emergency drills. Our crew fly the vehicle and run the station; your only task is to enjoy the view.',
   },
   {
     q: 'What are the health requirements?',
@@ -11,23 +15,23 @@ const faqs = [
   },
   {
     q: 'How safe is it?',
-    a: 'Launches use a crew-rated vehicle with a full launch-abort system, and the station is permanently crewed. Every mission has a free-return option, and missions only fly when weather and systems are fully green.',
+    a: 'Launches use a crew-rated vehicle with a full launch-abort system, and the station is permanently crewed. The station holds a docked return vehicle with seats for everyone aboard, and we only launch when weather and every system are fully green.',
   },
   {
     q: 'What’s included in the price?',
-    a: 'Training, your flight suit, launch, all time in orbit or aboard the station, meals, cabin and return. Prices are per guest. Optional extras, such as a guided spacewalk, are quoted separately.',
+    a: 'Your two-week ground programme, flight suit, launch, seven nights in your suite, all meals and the return home. Prices are per guest, plus 8% launch taxes. A guided spacewalk is an optional extra, quoted separately.',
   },
   {
     q: 'Can I travel with family or friends?',
-    a: 'Yes. Panorama Suites host two guests and the Commander Suite hosts up to four. Choose your party size in the reservation form and we will only show cabins that fit.',
+    a: 'Yes. Panorama Suites host two guests and the Commander Suite hosts up to four. Choose your party size when you reserve and we will show the suites that fit.',
   },
   {
     q: 'How do I pay?',
-    a: 'We do not take payment online. Reserving holds your seat; a mission advisor then contacts you to confirm medical screening, answer questions and arrange a deposit.',
+    a: 'Nothing is charged online. A reservation holds your suite; your personal advisor then contacts you to arrange medical screening, answer questions and take a deposit.',
   },
   {
     q: 'Can I change or cancel my reservation?',
-    a: 'Yes. You can move to a later mission at no charge until your training begins. Cancellations before the deposit is paid are free.',
+    a: 'Yes. You can move to a later departure at no charge until your ground programme begins. Cancellations before the deposit is paid are free.',
   },
 ]
 
@@ -44,9 +48,9 @@ export function Faq() {
             Questions, answered.
           </h2>
           <p className="mt-4 text-neutral-400">
-            Can’t find what you need? Write to{' '}
-            <a href="mailto:hello@veyra.example" className="text-indigo-300 underline-offset-4 hover:underline">
-              hello@veyra.example
+            Anything else? Write to our concierge at{' '}
+            <a href="mailto:concierge@veyra.example" className="text-indigo-300 underline-offset-4 hover:underline">
+              concierge@veyra.example
             </a>
             .
           </p>

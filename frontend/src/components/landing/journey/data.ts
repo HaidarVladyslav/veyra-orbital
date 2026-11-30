@@ -27,14 +27,14 @@ export const chapters: Chapter[] = [
   {
     step: 2,
     title: 'Dock with the station.',
-    body: 'A gentle approach, a soft contact, and the hatch opens to your home above the world.',
+    body: 'A gentle approach, a soft contact, and the hatch opens to your home for the next seven nights.',
   },
   {
     step: 2,
-    sub: 'Cabins',
+    sub: 'Suites',
     interior: 'cabins',
-    title: 'A cabin with a planet view.',
-    body: 'Twelve private suites, each with its own Earth-facing window, a sleep pod and lighting that follows your body clock.',
+    title: 'A suite with a planet view.',
+    body: 'Twelve private suites in three sizes, each with its own Earth-facing window, a sleep pod and lighting that follows your body clock.',
   },
   {
     step: 2,
@@ -48,12 +48,12 @@ export const chapters: Chapter[] = [
     sub: 'Experiences',
     interior: 'experiences',
     title: 'Days you can’t have on Earth.',
-    body: 'Spacewalks, zero-g dining, orbital photography and hands-on time in the research lab.',
+    body: 'Zero-g dining, orbital photography, time in the research lab — and, for those who choose it, a guided spacewalk.',
   },
   {
     step: 3,
     title: 'The way home.',
-    body: 'Re-entry through a wall of fire, parachutes open, and a soft landing back on Earth.',
+    body: 'After a week aboard: re-entry through a wall of fire, parachutes open, and a soft landing back on Earth.',
   },
 ]
 

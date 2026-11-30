@@ -23,7 +23,8 @@ Migrations run automatically on start; demo data is seeded when the DB is empty 
 | --- | --- |
 | `npm test` / `npm run test:coverage` | Unit + HTTP tests (in-memory Postgres, no server needed) |
 | `npm run typecheck` | |
-| `npm run db:migrate` / `npm run db:seed` | Against `DATABASE_URL` |
+| `npm run db:migrate` / `npm run db:seed` | Against `DATABASE_URL` (seed only inserts when there are no missions) |
+| `npm run db:reseed -- --confirm` | **Deletes all missions, suites and bookings**, then inserts the launch catalogue. Demo databases only. |
 
 ## API
 
@@ -54,6 +55,9 @@ Booking request body:
 
 Error codes: `VALIDATION_ERROR` (400), `NOT_FOUND` (404), `MISSION_NOT_BOOKABLE` / `CABIN_SOLD_OUT` (409),
 `CABIN_CAPACITY_EXCEEDED` / `GUEST_UNDERAGE` (422).
+
+The catalogue (`src/db/seed.ts`) is the launch product: seven-night stays aboard Veyra Station, 12 fortnightly
+departures from 14 March 2031, three suite classes (Orbit, Panorama, Commander; 12 suites per departure).
 
 Business rules live in `modules/*/…policy.ts`: bookings close 14 days before launch, guests must be 18+ on
 launch day, max 8 guests, 8% tax, one booking = one cabin unit. Amounts are integer cents.

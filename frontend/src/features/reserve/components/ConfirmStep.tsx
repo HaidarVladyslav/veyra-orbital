@@ -30,7 +30,7 @@ export function ConfirmStep({ quote, request, onEdit, onBooked, onRevisit }: Con
 
   return (
     <div>
-      <StepHeader title="Review and confirm" description="Check everything below before reserving your seats." />
+      <StepHeader title="Review and confirm" description="Please check the details below. Our concierge will contact you within one day to arrange training and medicals." />
 
       {showError && (
         <div className="mb-8">
@@ -45,7 +45,7 @@ export function ConfirmStep({ quote, request, onEdit, onBooked, onRevisit }: Con
           Back
         </Button>
         <Button onClick={() => booking.mutate(request)} loading={booking.isPending}>
-          {booking.isPending ? 'Reserving your seat…' : showError ? 'Try again' : 'Confirm reservation'}
+          {booking.isPending ? 'Reserving…' : showError ? 'Try again' : 'Confirm reservation'}
         </Button>
       </StepActions>
     </div>

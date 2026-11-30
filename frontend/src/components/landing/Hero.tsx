@@ -1,59 +1,25 @@
 import { useEffect, useRef, useState } from 'react'
 import { gsap, ScrollTrigger, SplitText, useGSAP } from '../../lib/gsap'
-import { disableSound, enableSound, isSoundAvailable, playPlanet, stopPlanet, type PlanetName } from '../../lib/planetSound'
+import { disableSound, enableSound, isSoundAvailable, setEarthPlaying } from '../../lib/earthSound'
 import { setScrollLocked } from '../../lib/scroll'
 
 const BRAND = 'VEYRA'
 
-// Orbit rings, inner → outer: the four rocky planets in their familiar colours.
-// size = ring diameter (vmin), duration = one revolution (s), planet = diameter (px)
-const orbits: { name: PlanetName; source: string; size: number; duration: number; planet: number; globe: string; glow: string }[] = [
-  {
-    name: 'Mercury',
-    source: 'ESA sonification',
-    size: 34,
-    duration: 18,
-    planet: 8,
-    globe: 'radial-gradient(circle at 32% 30%, #e5e7eb, #9ca3af 45%, #4b5563)',
-    glow: 'rgb(156 163 175 / 0.55)',
-  },
-  {
-    name: 'Venus',
-    source: 'Synthesized',
-    size: 56,
-    duration: 32,
-    planet: 12,
-    globe: 'radial-gradient(circle at 32% 30%, #fef3c7, #e8c77a 45%, #a16207)',
-    glow: 'rgb(232 199 122 / 0.6)',
-  },
-  {
-    name: 'Earth',
-    source: 'NASA radio recording',
-    size: 82,
-    duration: 48,
-    planet: 13,
-    globe:
-      'radial-gradient(circle at 62% 58%, #4ade80 0 18%, transparent 20%), radial-gradient(circle at 30% 70%, #22c55e 0 12%, transparent 14%), radial-gradient(circle at 32% 30%, #bfdbfe, #3b82f6 45%, #1e3a8a)',
-    glow: 'rgb(96 165 250 / 0.65)',
-  },
-  {
-    name: 'Mars',
-    source: 'Recorded on Mars',
-    size: 112,
-    duration: 70,
-    planet: 10,
-    globe: 'radial-gradient(circle at 32% 30%, #fdba74, #c1440e 50%, #7c2d12)',
-    glow: 'rgb(234 88 12 / 0.55)',
-  },
-]
+// Rings around Earth. The station rides the inner ring; the outer one is a faint guide.
+// size = ring diameter (vmin), duration = one revolution (s)
+const rings = [
+  { size: 70, duration: 90, station: true },
+  { size: 104, duration: 200, station: false },
+] as const
 
 export function Hero() {
   const root = useRef<HTMLElement>(null)
   const [introVisible, setIntroVisible] = useState(true)
   const spins = useRef<gsap.core.Tween[]>([])
-  const hovered = useRef<number | null>(null)
   const heroActive = useRef(true)
+  const stationHovered = useRef(false)
   const [soundOn, setSoundOn] = useState(false)
+  const soundOnRef = useRef(false)
   const [soundSupported] = useState(isSoundAvailable)
 
   useEffect(() => () => disableSound(), [])
@@ -61,34 +27,32 @@ export function Hero() {
   const toggleSound = async () => {
     if (soundOn) {
       disableSound()
+      soundOnRef.current = false
       setSoundOn(false)
     } else {
-      await enableSound()
+      soundOnRef.current = true
       setSoundOn(true)
+      await enableSound()
     }
   }
 
-  // Name label for the hovered planet. Rendered on a layer above the headline so it is never covered.
-  const [tip, setTip] = useState<{ i: number; x: number; y: number } | null>(null)
-  const placeTip = (i: number, planet: HTMLElement) => {
-    const r = planet.getBoundingClientRect()
+  // Station label, rendered above the headline so it is never covered.
+  const [tip, setTip] = useState<{ x: number; y: number } | null>(null)
+  const placeTip = (station: HTMLElement) => {
+    const r = station.getBoundingClientRect()
     const s = root.current!.getBoundingClientRect()
-    setTip({ i, x: r.left + r.width / 2 - s.left, y: r.top + r.height / 2 - s.top })
+    setTip({ x: r.left + r.width / 2 - s.left, y: r.top + r.height / 2 - s.top })
   }
-
-  // Hovering a planet pauses its orbit, shows its name and plays its sound.
-  const showPlanet = (i: number, planet: HTMLElement, pointerType: string) => {
-    hovered.current = i
-    // Mouse: loop while hovered. Touch: play once per tap.
-    if (soundOn) playPlanet(orbits[i].name, { loop: pointerType === 'mouse' })
-    spins.current[i]?.pause()
-    placeTip(i, planet)
+  // Hovering the station pauses its orbit and names it.
+  const showStation = (station: HTMLElement) => {
+    stationHovered.current = true
+    spins.current[0]?.pause()
+    placeTip(station)
   }
-  const hidePlanet = (i: number, pointerType: string) => {
-    hovered.current = null
+  const hideStation = () => {
+    stationHovered.current = false
     setTip(null)
-    if (pointerType !== 'touch') stopPlanet()
-    if (heroActive.current) spins.current[i]?.play()
+    if (heroActive.current) spins.current[0]?.play()
   }
 
   useGSAP(
@@ -108,7 +72,7 @@ export function Hero() {
           window.scrollTo(0, 0)
           setScrollLocked(true)
 
-          const title = SplitText.create('[data-hero-title]', { type: 'chars', mask: 'chars' })
+          const title = SplitText.create('[data-hero-title]', { type: 'words,chars', mask: 'chars' }) // words keep lines from breaking mid-word
 
           // ── Intro → hero reveal (~3s total) ──
           const tl = gsap.timeline({ defaults: { ease: 'expo.out' } })
@@ -120,23 +84,24 @@ export function Hero() {
               setScrollLocked(false)
               setIntroVisible(false)
             })
-            .from('[data-orbit]', { scale: 0.4, opacity: 0, stagger: 0.08, duration: 1.6 }, 1.7)
-            .from('[data-glow]', { scale: 0.3, opacity: 0, duration: 1.6 }, 1.7)
+            .from('[data-earth]', { scale: 0.6, opacity: 0, duration: 2 }, 1.6)
+            .from('[data-orbit]', { scale: 0.5, opacity: 0, stagger: 0.12, duration: 1.8 }, 1.8)
+            .from('[data-glow]', { scale: 0.3, opacity: 0, duration: 1.8 }, 1.6)
             .from(title.chars, { yPercent: 120, rotate: 12, stagger: 0.035, duration: 1 }, 1.9)
             .from('[data-hero-fade]', { y: 24, opacity: 0, stagger: 0.1, duration: 0.8 }, 2.3)
 
-          // ── Continuous orbit rotation, paused while the hero is off screen ──
+          // ── Slow, continuous orbits, paused while the hero is off screen ──
           spins.current = gsap.utils
             .toArray<HTMLElement>('[data-orbit]')
-            .map((el, i) => gsap.to(el, { rotate: i % 2 ? -360 : 360, duration: orbits[i].duration, repeat: -1, ease: 'none' }))
+            .map((el, i) => gsap.to(el, { rotate: i % 2 ? -360 : 360, duration: rings[i].duration, repeat: -1, ease: 'none' }))
           ScrollTrigger.create({
             trigger: root.current,
             start: 'top bottom',
             end: 'bottom top',
             onToggle: (self) => {
               heroActive.current = self.isActive
-              if (!self.isActive) stopPlanet()
-              spins.current.forEach((t, i) => (self.isActive && hovered.current !== i ? t.play() : t.pause()))
+              if (soundOnRef.current) setEarthPlaying(self.isActive)
+              spins.current.forEach((t, i) => (self.isActive && !(i === 0 && stationHovered.current) ? t.play() : t.pause()))
             },
           })
 
@@ -200,92 +165,106 @@ export function Hero() {
         >
           <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M4 9v6h4l5 4V5L8 9H4z" />
-            {soundOn ? (
-              <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" />
-            ) : (
-              <path d="M17 9l5 6M22 9l-5 6" />
-            )}
+            {soundOn ? <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" /> : <path d="M17 9l5 6M22 9l-5 6" />}
           </svg>
-          {soundOn ? 'Sound on · hover a planet' : 'Planet sounds'}
+          {soundOn ? 'Sound on · Earth’s radio chorus' : 'Listen to Earth'}
         </button>
       )}
 
-      {/* Orbital background */}
+      {/* Earth with Veyra Station in orbit */}
       <div data-orbits-wrap className="pointer-events-none absolute inset-0">
         <div
           data-glow
-          className="absolute top-1/2 left-1/2 size-[110vmin] -translate-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(79_70_229/0.35),transparent)]"
+          className="absolute top-1/2 left-1/2 size-[110vmin] -translate-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(59_130_246/0.22),transparent)]"
         />
         <div data-orbits className="absolute inset-0 grid place-items-center">
-          {orbits.map((o, i) => (
+          {/* Earth: mostly night side, lit limb at the upper left, thin atmosphere */}
+          <div
+            data-earth
+            className="col-start-1 row-start-1 size-[38vmin] rounded-full opacity-90"
+            style={{
+              background:
+                'radial-gradient(circle at 30% 26%, #3b82f6 0%, #1e3a8a 22%, #0b1a3a 48%, #030712 78%)',
+              boxShadow: '0 0 70px 4px rgb(96 165 250 / 0.28), inset 6px 8px 22px rgb(147 197 253 / 0.35)',
+            }}
+          />
+          {rings.map((ring) => (
             <div
-              key={o.name}
+              key={ring.size}
               data-orbit
-              className="relative col-start-1 row-start-1 rounded-full border border-white/10"
-              style={{ width: `${o.size}vmin`, height: `${o.size}vmin` }}
+              className={`relative col-start-1 row-start-1 rounded-full border ${ring.station ? 'border-white/15' : 'border-dashed border-white/[0.07]'}`}
+              style={{ width: `${ring.size}vmin`, height: `${ring.size}vmin` }}
             >
-              {/* Larger invisible hit area around the planet */}
-              <span
-                aria-hidden
-                className="group/planet pointer-events-auto absolute top-0 left-1/2 grid size-9 -translate-1/2 cursor-default place-items-center"
-                onPointerEnter={(e) => showPlanet(i, e.currentTarget, e.pointerType)}
-                // Mouse parallax still nudges the orbits while hovering; keep the label attached
-                onPointerMove={(e) => placeTip(i, e.currentTarget)}
-                onPointerLeave={(e) => hidePlanet(i, e.pointerType)}
-              >
+              {ring.station && (
+                // Larger invisible hit area around the station
                 <span
-                  className="rounded-full transition-transform duration-300 group-hover/planet:scale-150 motion-reduce:transition-none"
-                  style={{ width: o.planet, height: o.planet, background: o.globe, boxShadow: `0 0 16px 3px ${o.glow}` }}
-                />
-              </span>
+                  aria-hidden
+                  className="group/station pointer-events-auto absolute top-0 left-1/2 grid size-12 -translate-1/2 cursor-default place-items-center"
+                  onPointerEnter={(e) => showStation(e.currentTarget)}
+                  onPointerMove={(e) => placeTip(e.currentTarget)}
+                  onPointerLeave={hideStation}
+                >
+                  <StationGlyph />
+                </span>
+              )}
             </div>
           ))}
         </div>
       </div>
 
-      {/* Planet label (above the headline) */}
+      {/* Station label (above the headline) */}
       {tip && (
         <div
-          data-planet-label
           aria-hidden
-          className="pointer-events-none absolute z-20 flex -translate-x-1/2 translate-y-4 flex-col items-center rounded-xl bg-neutral-900/90 px-2.5 py-1 text-center whitespace-nowrap ring-1 ring-white/15 backdrop-blur transition-opacity duration-200 starting:opacity-0"
+          className="pointer-events-none absolute z-20 flex -translate-x-1/2 translate-y-6 flex-col items-center rounded-xl bg-neutral-900/90 px-2.5 py-1 text-center whitespace-nowrap ring-1 ring-white/15 backdrop-blur transition-opacity duration-200 starting:opacity-0"
           style={{ left: tip.x, top: tip.y }}
         >
-          <span className="font-mono text-[11px] tracking-widest text-white uppercase">{orbits[tip.i].name}</span>
-          {soundOn && (
-            <span className="flex items-center gap-1 text-[10px] text-neutral-400">
-              <span className="size-1.5 rounded-full bg-indigo-400 motion-safe:animate-pulse" />
-              {orbits[tip.i].source}
-            </span>
-          )}
+          <span className="font-mono text-[11px] tracking-widest text-white uppercase">Veyra Station</span>
+          <span className="text-[10px] text-neutral-400">400 km above Earth</span>
         </div>
       )}
 
       {/* Content */}
       <div className="pointer-events-none relative flex h-full items-center justify-center px-5 sm:px-8">
         <div data-hero-content className="text-center">
-          <p data-hero-fade className="mb-6 font-mono text-xs tracking-[0.4em] text-indigo-300 uppercase">
-            Veyra Orbital
+          <p data-hero-fade className="mb-6 font-mono text-[11px] tracking-[0.25em] text-indigo-300 uppercase sm:text-xs sm:tracking-[0.4em]">
+            Veyra Orbital · First flights 2031
           </p>
           <h1
             data-hero-title
-            className="font-display text-[clamp(3rem,13vw,8rem)] leading-[0.95] font-bold tracking-tight"
+            className="mx-auto max-w-[14ch] font-display text-[clamp(2.75rem,10vw,7rem)] leading-[0.95] font-bold tracking-tight"
           >
-            Beyond orbit.
+            A week above the world.
           </h1>
-          <p data-hero-fade className="mx-auto mt-6 max-w-md text-base text-neutral-400 sm:text-lg md:text-xl">
-            A placeholder tagline that tells visitors what this is in one line.
+          <p data-hero-fade className="mx-auto mt-6 max-w-lg text-base text-neutral-300 sm:text-lg md:text-xl">
+            Seven nights aboard Veyra Station, a private station in low Earth orbit. Twelve suites, sixteen sunrises a day.
           </p>
           <div data-hero-fade className="pointer-events-auto mt-8 flex flex-wrap justify-center gap-3 sm:mt-10 sm:gap-4">
             <a href="#reserve" className="rounded-full bg-white px-6 py-3 font-medium text-neutral-950 hover:bg-indigo-100">
-              Reserve a seat
+              Reserve your week
             </a>
             <a href="#journey" className="rounded-full border border-white/20 px-6 py-3 font-medium hover:bg-white/5">
-              Learn more
+              See the journey
             </a>
           </div>
         </div>
       </div>
     </section>
+  )
+}
+
+/** Tiny Veyra Station: central module, habitat ring and two solar wings. */
+function StationGlyph() {
+  return (
+    <svg
+      viewBox="-24 -12 48 24"
+      className="w-9 drop-shadow-[0_0_8px_rgb(165_180_252/0.7)] transition-transform duration-300 group-hover/station:scale-150 motion-reduce:transition-none"
+    >
+      <rect x="-23" y="-4" width="13" height="8" rx="1" fill="#3b82f6" />
+      <rect x="10" y="-4" width="13" height="8" rx="1" fill="#3b82f6" />
+      <path d="M-10 0h20" stroke="#cbd5e1" strokeWidth="1.2" />
+      <circle r="6.5" fill="none" stroke="#e2e8f0" strokeWidth="1.6" />
+      <rect x="-3" y="-3" width="6" height="6" rx="1.5" fill="#f8fafc" />
+    </svg>
   )
 }

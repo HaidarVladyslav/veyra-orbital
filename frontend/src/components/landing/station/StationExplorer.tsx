@@ -48,7 +48,7 @@ export function StationExplorer() {
   return (
     <section ref={section} id="station" aria-labelledby="explore-title" className="relative px-5 py-24 sm:px-8 lg:py-32">
       <div className="mx-auto max-w-6xl">
-        <p className="font-mono text-xs tracking-[0.3em] text-indigo-300 uppercase">Interactive</p>
+        <p className="font-mono text-xs tracking-[0.3em] text-indigo-300 uppercase">Veyra Station</p>
         <h2 id="explore-title" className="mt-3 font-display text-4xl font-bold tracking-tight sm:text-6xl">
           Explore the station.
         </h2>

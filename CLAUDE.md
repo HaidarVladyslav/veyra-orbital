@@ -41,15 +41,15 @@ Run the tests, typecheck and lint for every workspace you touched before saying 
 
 - React 19, TypeScript 7 with `erasableSyntaxOnly` (no constructor parameter properties or enums),
   Tailwind 4 (theme in `src/index.css` via `@theme`; no tailwind config file), oxlint with React Compiler rules.
-- Page order is in `src/App.tsx`: Hero → Journey → StationExplorer → MissionTiers → ReserveSection → Faq → Footer.
+- Page order is in `src/App.tsx`: Hero → Journey → StationExplorer → Suites → ReserveSection → Faq → Footer.
 - Animation: import GSAP only from `src/lib/gsap.ts` (plugins are registered there). Smooth scroll is Lenis
   (`components/SmoothScroll.tsx`); use `src/lib/scroll.ts` to lock scrolling or scroll to an element.
   Every animation needs a `prefers-reduced-motion` path (see `journey/JourneyStatic.tsx`).
 - Must work from 375 to 1920px with no sideways scrolling. Keep mobile fast: no per-frame blur filters, and lazy-load heavy code (three.js).
-- Hero planet sounds: `src/lib/planetSound.ts` (Web Audio). Sound is off by default and only starts from the toggle
-  click (browsers need a user gesture); clips load only after it is switched on. Real clips live in
-  `public/audio/planets/` and every source is credited in its `CREDITS.md` and in the footer. Add a credit there
-  whenever you add or change a clip. Venus is synthesized because no downloadable recording exists.
+- Hero sound: `src/lib/earthSound.ts` (Web Audio) loops NASA's "Earth's Song" radio chorus. Off by default; it only
+  starts from the toggle click (browsers need a user gesture) and loads the clip only then. The clip lives in
+  `public/audio/earth/`; its source is credited in `CREDITS.md` there and in the footer. Add a credit whenever you add
+  or change audio.
 - Booking flow lives in `src/features/reserve/`:
   - `api/`: the fetch client (`ApiError`) and endpoints
   - `model/`: pure logic (step reducer, Zod validation that mirrors the backend, error mapping, formatting)

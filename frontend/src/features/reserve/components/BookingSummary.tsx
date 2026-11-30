@@ -37,14 +37,14 @@ export function BookingSummary({ quote, onEdit }: BookingSummaryProps) {
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
       <div>
-        <Section title="Mission" step="mission" onEdit={onEdit}>
+        <Section title="Departure" step="mission" onEdit={onEdit}>
           <p className="font-display text-xl font-semibold">{mission.name}</p>
           <p className="text-neutral-400">
             {mission.destination} · {formatDateRange(mission.launchDate, mission.returnDate)}
           </p>
         </Section>
 
-        <Section title="Cabin" step="cabin" onEdit={onEdit}>
+        <Section title="Suite" step="cabin" onEdit={onEdit}>
           <p className="font-medium">{cabin.name}</p>
           <p className="text-neutral-400">{pluralize(price.guestCount, 'guest')}</p>
         </Section>

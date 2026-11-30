@@ -18,14 +18,14 @@ function renderSection() {
 }
 
 const defaultRoutes = () => ({
-  'GET /api/missions': ok([mission(), mission({ id: 'selene-01', name: 'Selene I', cabinsAvailable: 0 })]),
+  'GET /api/missions': ok([mission(), mission({ id: 'vo-02', name: 'Flight VO-02', launchDate: '2031-03-28', returnDate: '2031-04-04', cabinsAvailable: 0 })]),
   'GET /api/missions/:id/cabins': ok(CABINS),
   'POST /api/bookings/quote': ok(quote()),
   'POST /api/bookings': ok(booking(), 201),
 })
 
 async function chooseMissionAndCabin(user: UserEvent, cabinName = /Panorama Suite/) {
-  await user.click(await screen.findByRole('radio', { name: /Aurora I/ }))
+  await user.click(await screen.findByRole('radio', { name: /Flight VO-01/ }))
   await user.click(screen.getByRole('button', { name: 'Continue' }))
   await user.click(await screen.findByRole('radio', { name: cabinName }))
   await user.click(screen.getByRole('button', { name: 'Continue' }))
@@ -49,19 +49,19 @@ describe('ReserveSection', () => {
     const { user } = renderSection()
 
     // Step 1 — loading, then missions; sold-out missions can't be picked.
-    expect(screen.getByLabelText('Loading missions')).toBeInTheDocument()
-    expect(await screen.findByRole('radio', { name: /Selene I/ })).toBeDisabled()
+    expect(screen.getByLabelText('Loading departures')).toBeInTheDocument()
+    expect(await screen.findByRole('radio', { name: /Flight VO-02/ })).toBeDisabled()
     const continueButton = screen.getByRole('button', { name: 'Continue' })
     expect(continueButton).toBeDisabled()
-    await user.click(screen.getByRole('radio', { name: /Aurora I/ }))
+    await user.click(screen.getByRole('radio', { name: /Flight VO-01/ }))
     await user.click(continueButton)
 
     // Step 2 — cabins for the party size.
-    await screen.findByRole('heading', { name: 'Pick your cabin' })
-    expect(await screen.findByRole('radio', { name: /Orbital Pod/ })).toBeEnabled()
+    await screen.findByRole('heading', { name: 'Choose your suite' })
+    expect(await screen.findByRole('radio', { name: /Orbit Suite/ })).toBeEnabled()
     await user.click(screen.getByRole('button', { name: 'Add a traveller' }))
-    await waitFor(() => expect(screen.getByRole('radio', { name: /Orbital Pod/ })).toBeDisabled())
-    expect(api.calls('GET /api/missions/aurora-01/cabins').at(-1)?.query.get('guests')).toBe('2')
+    await waitFor(() => expect(screen.getByRole('radio', { name: /Orbit Suite/ })).toBeDisabled())
+    expect(api.calls('GET /api/missions/vo-01/cabins').at(-1)?.query.get('guests')).toBe('2')
     await user.click(screen.getByRole('button', { name: 'Remove a traveller' }))
     await user.click(await screen.findByRole('radio', { name: /Panorama Suite/ }))
     await user.click(screen.getByRole('button', { name: 'Continue' }))
@@ -74,15 +74,15 @@ describe('ReserveSection', () => {
 
     // Step 4 — confirmation shows the server quote.
     await screen.findByRole('heading', { name: 'Review and confirm' })
-    expect(screen.getByText('$345,600')).toBeInTheDocument()
+    expect(screen.getByText('$486,000')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Confirm reservation' }))
 
     // Success.
-    expect(await screen.findByRole('heading', { name: 'See you on the launch pad.' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Your week aboard Veyra Station is reserved.' })).toBeInTheDocument()
     expect(screen.getByText('NX-7KQ4ZP')).toBeInTheDocument()
 
     const expectedRequest = {
-      missionId: 'aurora-01',
+      missionId: 'vo-01',
       cabinId: 'panorama-suite',
       contact: { email: 'ada@example.com', phone: '+44 20 7946 0958' },
       guests: [{ firstName: 'Ada', lastName: 'Lovelace', dateOfBirth: '1990-05-17', nationality: 'GB' }],
@@ -93,7 +93,7 @@ describe('ReserveSection', () => {
 
     // Start over.
     await user.click(screen.getByRole('button', { name: 'Make another reservation' }))
-    expect(await screen.findByRole('heading', { name: 'Choose your launch date' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Choose your departure' })).toBeInTheDocument()
   })
 
   it('shows an error with retry when missions fail to load', async () => {
@@ -101,17 +101,17 @@ describe('ReserveSection', () => {
     const { user } = renderSection()
 
     const alert = await screen.findByRole('alert')
-    expect(alert).toHaveTextContent("We couldn't load the launch schedule")
+    expect(alert).toHaveTextContent("We couldn't load the departure schedule")
 
     api.set('GET /api/missions', ok([mission()]))
     await user.click(within(alert).getByRole('button', { name: 'Try again' }))
-    expect(await screen.findByRole('radio', { name: /Aurora I/ })).toBeInTheDocument()
+    expect(await screen.findByRole('radio', { name: /Flight VO-01/ })).toBeInTheDocument()
   })
 
   it('shows an empty state when no missions are open', async () => {
     fakeApi({ ...defaultRoutes(), 'GET /api/missions': ok([]) })
     renderSection()
-    expect(await screen.findByText('No launches are open for booking right now')).toBeInTheDocument()
+    expect(await screen.findByText('No departures are open for reservation right now')).toBeInTheDocument()
   })
 
   it('validates guest details in the browser before calling the API', async () => {
@@ -165,8 +165,8 @@ describe('ReserveSection', () => {
     await user.click(screen.getByRole('button', { name: 'Review reservation' }))
     await user.click(await screen.findByRole('button', { name: 'Confirm reservation' }))
 
-    expect(await screen.findByRole('heading', { name: 'Pick your cabin' })).toBeInTheDocument()
-    expect(screen.getByText(/that cabin just sold out/)).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Choose your suite' })).toBeInTheDocument()
+    expect(screen.getByText(/fully booked for this departure/)).toBeInTheDocument()
 
     // Previously entered guest details are kept.
     await user.click(await screen.findByRole('radio', { name: /Commander Suite/ }))
@@ -195,6 +195,6 @@ describe('ReserveSection', () => {
     await chooseMissionAndCabin(user)
 
     await user.click(screen.getByRole('button', { name: 'Back to step 1: Mission date' }))
-    expect(await screen.findByRole('radio', { name: /Aurora I/ })).toBeChecked()
+    expect(await screen.findByRole('radio', { name: /Flight VO-01/ })).toBeChecked()
   })
 })

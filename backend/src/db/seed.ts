@@ -1,103 +1,125 @@
-import { addDays, systemClock, toIsoDate, type Clock } from '../lib/dates.js';
-import type { Database } from './database.js';
+import type { Database, Queryable } from './database.js';
+
+/*
+ * Launch catalogue for Veyra Orbital: one product — seven nights aboard Veyra Station in low
+ * Earth orbit — sold in three suite classes, with fortnightly departures from 14 March 2031.
+ * Keep in sync with the landing page (Suites section, FAQ) in frontend/src/components/landing.
+ */
+
+export const STATION_NAME = 'Veyra Station';
+export const DESTINATION = 'Veyra Station · Low Earth Orbit';
+export const STAY_NIGHTS = 7;
 
 export const SEED_CABINS = [
   {
-    id: 'orbital-pod',
-    name: 'Orbital Pod',
-    description: 'A private sleeping pod with a porthole view of Earth.',
+    id: 'orbit-suite',
+    name: 'Orbit Suite',
+    description: 'A private suite for one, with a porthole that frames the planet as you sleep.',
     maxGuests: 1,
-    amenities: ['Porthole window', 'Sleeping restraint', 'Personal comms panel'],
+    amenities: ['12 m² private suite', 'Earth-facing porthole', 'Personal comms and lighting'],
+    inventory: 6,
+    pricePerGuestCents: 395_000_00,
   },
   {
     id: 'panorama-suite',
     name: 'Panorama Suite',
-    description: 'A twin suite built around a floor-to-ceiling cupola window.',
+    description: 'A suite for two, built around a floor-to-ceiling window onto the Earth.',
     maxGuests: 2,
-    amenities: ['Cupola window', 'Private hygiene bay', 'Zero-g lounge'],
+    amenities: ['18 m² suite for two', 'Floor-to-ceiling window', 'Private hygiene bay'],
+    inventory: 4,
+    pricePerGuestCents: 450_000_00,
   },
   {
     id: 'commander-suite',
     name: 'Commander Suite',
-    description: 'The largest module on board, with room for a family or crew of four.',
+    description: 'The largest suite aboard, for a family or a party of four, with a dedicated host.',
     maxGuests: 4,
-    amenities: ['Dual cupola windows', 'Private galley', 'Dedicated crew host', 'EVA viewing slot'],
+    amenities: ['32 m² suite for up to four', 'Dual cupola windows', 'Private galley', 'Dedicated crew host'],
+    inventory: 2,
+    pricePerGuestCents: 520_000_00,
   },
 ] as const;
 
-const MISSION_TEMPLATES = [
-  { name: 'Aurora', destination: 'Low Earth Orbit', durationDays: 3, priceFactor: 1 },
-  { name: 'Meridian', destination: 'Orbital Station Nexa-1', durationDays: 7, priceFactor: 1.6 },
-  { name: 'Selene', destination: 'Lunar Flyby', durationDays: 10, priceFactor: 2.4 },
-] as const;
+export const FIRST_DEPARTURE = '2031-03-14';
+export const DEPARTURE_COUNT = 12;
+export const DAYS_BETWEEN_DEPARTURES = 14;
 
-const BASE_PRICE_CENTS: Record<string, number> = {
-  'orbital-pod': 250_000_00,
-  'panorama-suite': 320_000_00,
-  'commander-suite': 410_000_00,
-};
+export interface SeedMission {
+  id: string;
+  name: string;
+  launchDate: string;
+  returnDate: string;
+}
 
-const INVENTORY: Record<string, number> = {
-  'orbital-pod': 6,
-  'panorama-suite': 3,
-  'commander-suite': 1,
-};
+function addDays(isoDate: string, days: number): string {
+  const d = new Date(`${isoDate}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
 
-const MISSION_COUNT = 9;
-const FIRST_LAUNCH_IN_DAYS = 21;
-const DAYS_BETWEEN_LAUNCHES = 18;
+/** The 2031 departure schedule: VO-01 … VO-12. */
+export function seedMissions(): SeedMission[] {
+  return Array.from({ length: DEPARTURE_COUNT }, (_, i) => {
+    const launchDate = addDays(FIRST_DEPARTURE, i * DAYS_BETWEEN_DEPARTURES);
+    const number = String(i + 1).padStart(2, '0');
+    return {
+      id: `vo-${number}`,
+      name: i === 0 ? `Flight VO-${number} · Inaugural` : `Flight VO-${number}`,
+      launchDate,
+      returnDate: addDays(launchDate, STAY_NIGHTS),
+    };
+  });
+}
 
-/**
- * Inserts demo cabins and a rolling schedule of upcoming missions. Dates are relative
- * to `clock` so the demo never goes stale. No-op if missions already exist.
- * Returns true if data was inserted.
- */
-export async function seedDemoData(db: Database, clock: Clock = systemClock): Promise<boolean> {
+async function insertCatalogue(tx: Queryable): Promise<void> {
+  for (const [index, cabin] of SEED_CABINS.entries()) {
+    await tx.query(
+      `INSERT INTO cabins (id, name, description, max_guests, amenities, sort_order)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [cabin.id, cabin.name, cabin.description, cabin.maxGuests, [...cabin.amenities], index],
+    );
+  }
+
+  for (const mission of seedMissions()) {
+    await tx.query(
+      `INSERT INTO missions (id, name, destination, description, launch_date, return_date)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [
+        mission.id,
+        mission.name,
+        DESTINATION,
+        `${STAY_NIGHTS} nights aboard ${STATION_NAME}.`,
+        mission.launchDate,
+        mission.returnDate,
+      ],
+    );
+    for (const cabin of SEED_CABINS) {
+      await tx.query(
+        `INSERT INTO mission_cabins (mission_id, cabin_id, inventory, price_per_guest_cents)
+         VALUES ($1, $2, $3, $4)`,
+        [mission.id, cabin.id, cabin.inventory, cabin.pricePerGuestCents],
+      );
+    }
+  }
+}
+
+/** Inserts the launch catalogue when the database has no missions. Returns true if it inserted. */
+export async function seedDemoData(db: Database): Promise<boolean> {
   return db.transaction(async (tx) => {
     const [{ count }] = await tx.query<{ count: number }>('SELECT COUNT(*)::int AS count FROM missions');
     if (count > 0) return false;
-
-    for (const [index, cabin] of SEED_CABINS.entries()) {
-      await tx.query(
-        `INSERT INTO cabins (id, name, description, max_guests, amenities, sort_order)
-         VALUES ($1, $2, $3, $4, $5, $6)
-         ON CONFLICT (id) DO NOTHING`,
-        [cabin.id, cabin.name, cabin.description, cabin.maxGuests, [...cabin.amenities], index],
-      );
-    }
-
-    const today = toIsoDate(clock());
-    for (let i = 0; i < MISSION_COUNT; i += 1) {
-      const template = MISSION_TEMPLATES[i % MISSION_TEMPLATES.length];
-      const flightNumber = Math.floor(i / MISSION_TEMPLATES.length) + 1;
-      const id = `${template.name.toLowerCase()}-${String(flightNumber).padStart(2, '0')}`;
-      const launchDate = addDays(today, FIRST_LAUNCH_IN_DAYS + i * DAYS_BETWEEN_LAUNCHES);
-
-      await tx.query(
-        `INSERT INTO missions (id, name, destination, description, launch_date, return_date)
-         VALUES ($1, $2, $3, $4, $5, $6)`,
-        [
-          id,
-          `${template.name} ${toRoman(flightNumber)}`,
-          template.destination,
-          `${template.durationDays} days to ${template.destination}.`,
-          launchDate,
-          addDays(launchDate, template.durationDays),
-        ],
-      );
-
-      for (const cabin of SEED_CABINS) {
-        await tx.query(
-          `INSERT INTO mission_cabins (mission_id, cabin_id, inventory, price_per_guest_cents)
-           VALUES ($1, $2, $3, $4)`,
-          [id, cabin.id, INVENTORY[cabin.id], Math.round(BASE_PRICE_CENTS[cabin.id] * template.priceFactor)],
-        );
-      }
-    }
+    await insertCatalogue(tx);
     return true;
   });
 }
 
-function toRoman(n: number): string {
-  return ['I', 'II', 'III', 'IV', 'V'][n - 1] ?? String(n);
+/**
+ * Replaces ALL catalogue data — and every booking — with the launch catalogue. Destructive:
+ * only for demo databases. Used by `npm run db:reseed -- --confirm`.
+ */
+export async function reseedDemoData(db: Database): Promise<void> {
+  await db.transaction(async (tx) => {
+    await tx.exec('TRUNCATE booking_guests, bookings, mission_cabins, missions, cabins CASCADE');
+    await insertCatalogue(tx);
+  });
 }

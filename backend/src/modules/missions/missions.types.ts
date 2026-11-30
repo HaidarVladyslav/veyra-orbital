@@ -24,5 +24,6 @@ export interface MissionSummary extends Mission {
 
 export interface MissionDateRange {
   from: string;
-  to: string;
+  /** Inclusive upper bound; omit for every future departure. */
+  to?: string;
 }

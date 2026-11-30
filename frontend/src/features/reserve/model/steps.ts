@@ -3,7 +3,7 @@ export type Step = StepId | 'done'
 
 export const STEPS: { id: StepId; label: string }[] = [
   { id: 'mission', label: 'Mission date' },
-  { id: 'cabin', label: 'Cabin' },
+  { id: 'cabin', label: 'Suite' },
   { id: 'guests', label: 'Guest details' },
   { id: 'confirm', label: 'Confirmation' },
 ]

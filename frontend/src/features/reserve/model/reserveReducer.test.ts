@@ -47,7 +47,7 @@ describe('reserveReducer', () => {
     })
 
     it('clears the cabin when switching to another mission', () => {
-      const state = reserveReducer(atConfirm(), { type: 'selectMission', mission: mission({ id: 'selene-01' }) })
+      const state = reserveReducer(atConfirm(), { type: 'selectMission', mission: mission({ id: 'vo-02' }) })
       expect(state.cabin).toBeNull()
     })
   })
@@ -107,7 +107,7 @@ describe('reserveReducer', () => {
     it('returns to the cabin step with a notice and clears the cabin', () => {
       const state = reserveReducer(atConfirm(), { type: 'sendBack', step: 'cabin', notice: 'Sold out' })
       expect(state).toMatchObject({ step: 'cabin', notice: 'Sold out', cabin: null, quote: null })
-      expect(state.mission?.id).toBe('aurora-01')
+      expect(state.mission?.id).toBe('vo-01')
       expect(state.details).toEqual(guestDetails()) // typed details are kept
     })
 
@@ -167,7 +167,7 @@ describe('buildBookingRequest', () => {
 
   it('combines the selections into an API request', () => {
     expect(buildBookingRequest(atConfirm())).toEqual({
-      missionId: 'aurora-01',
+      missionId: 'vo-01',
       cabinId: 'panorama-suite',
       ...guestDetails(),
     })

@@ -76,7 +76,7 @@ export function GuestStep({ mission, cabin, defaultValues, onBack, onQuoted, onR
     <form onSubmit={onSubmit} noValidate>
       <StepHeader
         title="Who's flying?"
-        description={`${cabin.name} on ${mission.name}, launching ${formatDate(mission.launchDate)}. Enter names exactly as they appear on each passport.`}
+        description={`${cabin.name}, seven nights from ${formatDate(mission.launchDate)}. Enter names exactly as they appear on each passport.`}
       />
 
       {bannerError && (

@@ -3,7 +3,7 @@ import { useState, type FormEvent } from 'react'
 import { reserveApi, reserveKeys } from '../api/reserve'
 import type { Mission } from '../api/types'
 import { errorMessage } from '../model/serverErrors'
-import { formatDateRange, formatMoney, pluralize } from '../model/format'
+import { formatDate, formatMoney, pluralize } from '../model/format'
 import { Alert } from '../ui/Alert'
 import { Button } from '../ui/Button'
 import { ChoiceCard } from '../ui/ChoiceCard'
@@ -30,17 +30,20 @@ export function MissionStep({ selected, onContinue }: MissionStepProps) {
 
   return (
     <form onSubmit={submit} noValidate>
-      <StepHeader title="Choose your launch date" description="Every mission departs from the Veyra spaceport." />
+      <StepHeader
+        title="Choose your departure"
+        description="Every stay is seven nights aboard Veyra Station. First flights leave in March 2031."
+      />
 
       {missions.isPending ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="Loading missions">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="Loading departures">
           {Array.from({ length: 6 }, (_, i) => (
             <Skeleton key={i} className="h-44" />
           ))}
         </div>
       ) : missions.isError ? (
         <Alert
-          title="We couldn't load the launch schedule"
+          title="We couldn't load the departure schedule"
           action={
             <Button variant="secondary" onClick={() => missions.refetch()} loading={missions.isFetching}>
               Try again
@@ -50,12 +53,12 @@ export function MissionStep({ selected, onContinue }: MissionStepProps) {
           {errorMessage(missions.error)}
         </Alert>
       ) : missions.data.length === 0 ? (
-        <Alert tone="info" title="No launches are open for booking right now">
-          New missions are added regularly — please check back soon.
+        <Alert tone="info" title="No departures are open for reservation right now">
+          New departures are released throughout the year. Please check back soon.
         </Alert>
       ) : (
         <fieldset>
-          <legend className="sr-only">Launch date</legend>
+          <legend className="sr-only">Departure</legend>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {missions.data.map((mission) => {
               const soldOut = mission.cabinsAvailable === 0
@@ -68,12 +71,10 @@ export function MissionStep({ selected, onContinue }: MissionStepProps) {
                   disabled={soldOut}
                   onChange={setChoice}
                 >
-                  <span className="font-mono text-xs tracking-widest text-indigo-300 uppercase">
-                    {formatDateRange(mission.launchDate, mission.returnDate)}
-                  </span>
-                  <span className="mt-3 font-display text-xl font-semibold">{mission.name}</span>
+                  <span className="font-mono text-xs tracking-widest text-indigo-300 uppercase">{mission.name}</span>
+                  <span className="mt-3 font-display text-xl font-semibold">{formatDate(mission.launchDate)}</span>
                   <span className="text-sm text-neutral-400">
-                    {mission.destination} · {pluralize(mission.durationDays, 'day')}
+                    {pluralize(mission.durationDays, 'night')} · returns {formatDate(mission.returnDate)}
                   </span>
                   <span className="mt-auto flex items-end justify-between pt-6 text-sm">
                     <span>
@@ -81,12 +82,11 @@ export function MissionStep({ selected, onContinue }: MissionStepProps) {
                         <>
                           <span className="text-neutral-500">from </span>
                           <span className="font-medium">{formatMoney(mission.fromPricePerGuestCents)}</span>
+                          <span className="text-neutral-500"> per guest</span>
                         </>
                       )}
                     </span>
-                    <span className={soldOut ? 'text-red-300' : 'text-neutral-400'}>
-                      {soldOut ? 'Sold out' : `${pluralize(mission.cabinsAvailable, 'cabin')} left`}
-                    </span>
+                    <span className="text-neutral-400">{soldOut ? 'Fully booked' : 'Available'}</span>
                   </span>
                 </ChoiceCard>
               )

@@ -20,13 +20,13 @@ export function stepToRevisit(error: unknown): { step: StepId; notice: string } 
   if (!(error instanceof ApiError)) return null
   switch (error.code) {
     case 'CABIN_SOLD_OUT':
-      return { step: 'cabin', notice: 'Sorry — that cabin just sold out. Please choose another one.' }
+      return { step: 'cabin', notice: 'That suite has just been fully booked for this departure. Please choose another.' }
     case 'CABIN_CAPACITY_EXCEEDED':
-      return { step: 'cabin', notice: 'That cabin is too small for your party. Please choose a larger one.' }
+      return { step: 'cabin', notice: 'That suite is too small for your party. Please choose a larger one.' }
     case 'MISSION_NOT_BOOKABLE':
-      return { step: 'mission', notice: 'That mission is no longer open for booking. Please pick another date.' }
+      return { step: 'mission', notice: 'That departure is no longer open for reservation. Please choose another date.' }
     case 'NOT_FOUND':
-      return { step: 'mission', notice: 'That mission or cabin is no longer available. Please start again.' }
+      return { step: 'mission', notice: 'That departure or suite is no longer available. Please start again.' }
     default:
       return null
   }

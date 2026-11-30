@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "db:migrate": "tsx --env-file-if-exists=../.env.local --env-file-if-exists=.env src/db/cli.ts migrate",
-    "db:seed": "tsx --env-file-if-exists=../.env.local --env-file-if-exists=.env src/db/cli.ts seed"
+    "db:seed": "tsx --env-file-if-exists=../.env.local --env-file-if-exists=.env src/db/cli.ts seed",
+    "db:reseed": "tsx --env-file-if-exists=../.env.local --env-file-if-exists=.env src/db/cli.ts reseed"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.1",

@@ -21,7 +21,7 @@ import { Alert } from './ui/Alert'
 
 export const RESERVE_SECTION_ID = 'reserve'
 
-/** "Reserve a seat" — multi-step flow: mission date → cabin → guest details → confirmation. */
+/** "Reserve a seat" (reserve your week) — multi-step flow: mission date → cabin → guest details → confirmation. */
 export function ReserveSection() {
   const [state, dispatch] = useReducer(reserveReducer, initialReserveState)
   const queryClient = useQueryClient()
@@ -73,9 +73,9 @@ export function ReserveSection() {
       aria-labelledby="reserve-title"
       className="mx-auto max-w-5xl scroll-mt-6 px-5 py-24 sm:px-8 md:py-32"
     >
-      <p className="font-mono text-xs tracking-[0.4em] text-indigo-300 uppercase">Reserve a seat</p>
+      <p className="font-mono text-xs tracking-[0.4em] text-indigo-300 uppercase">Reservations · 2031</p>
       <h2 id="reserve-title" className="mt-4 font-display text-4xl font-bold tracking-tight sm:text-5xl">
-        Your window seat above the world.
+        Reserve your week in orbit.
       </h2>
 
       {state.step !== 'done' && (

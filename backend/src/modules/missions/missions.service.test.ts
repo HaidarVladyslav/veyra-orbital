@@ -61,10 +61,10 @@ describe('MissionsService', () => {
       expect(await service.listAvailable({ to: '2027-01-05' })).toEqual([]);
     });
 
-    it('excludes missions beyond the default one-year window', async () => {
-      await insertMission(db, { id: 'far', launchDate: '2028-06-01', returnDate: '2028-06-05' });
-      expect((await service.listAvailable()).map((m) => m.id)).not.toContain('far');
-      expect((await service.listAvailable({ to: '2028-12-31' })).map((m) => m.id)).toContain('far');
+    it('lists far-future departures by default (first flights are years away)', async () => {
+      await insertMission(db, { id: 'far', launchDate: '2031-03-14', returnDate: '2031-03-21' });
+      expect((await service.listAvailable()).map((m) => m.id)).toContain('far');
+      expect((await service.listAvailable({ to: '2030-12-31' })).map((m) => m.id)).not.toContain('far');
     });
 
     it('reports a mission with no cabins as having no availability', async () => {

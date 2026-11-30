@@ -1,7 +1,7 @@
 import type { Queryable } from '../../db/database.js';
-import { addDays, toIsoDate, type Clock } from '../../lib/dates.js';
+import { toIsoDate, type Clock } from '../../lib/dates.js';
 import { ConflictError, NotFoundError } from '../../lib/errors.js';
-import { DEFAULT_SEARCH_WINDOW_DAYS, earliestBookableLaunch, isMissionBookable } from './missions.policy.js';
+import { earliestBookableLaunch, isMissionBookable } from './missions.policy.js';
 import { MissionsRepository, type MissionWithAvailability } from './missions.repository.js';
 import type { ListMissionsQuery } from './missions.schemas.js';
 import type { MissionSummary } from './missions.types.js';
@@ -17,13 +17,13 @@ export class MissionsService {
     return toIsoDate(this.clock());
   }
 
-  /** Bookable missions launching within the requested window (defaults to the next year). */
+  /** Bookable missions launching within the requested window (defaults to every future departure). */
   async listAvailable(query: ListMissionsQuery = {}): Promise<MissionSummary[]> {
     const today = this.today();
     const earliest = earliestBookableLaunch(today);
     const from = query.from && query.from > earliest ? query.from : earliest;
-    const to = query.to ?? addDays(today, DEFAULT_SEARCH_WINDOW_DAYS);
-    if (from > to) return [];
+    const to = query.to;
+    if (to && from > to) return [];
 
     const missions = await new MissionsRepository(this.db).listScheduled({ from, to });
     return missions.map((m) => this.toSummary(m, today));

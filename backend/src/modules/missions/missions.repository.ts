@@ -58,10 +58,12 @@ export class MissionsRepository {
   async listScheduled(range: MissionDateRange): Promise<MissionWithAvailability[]> {
     const rows = await this.db.query<MissionWithAvailabilityRow>(
       `${this.selectWithAvailability()}
-       WHERE m.status = 'scheduled' AND m.launch_date BETWEEN $1 AND $2
+       WHERE m.status = 'scheduled'
+         AND m.launch_date >= $1
+         AND ($2::date IS NULL OR m.launch_date <= $2)
        GROUP BY m.id
        ORDER BY m.launch_date, m.id`,
-      [range.from, range.to],
+      [range.from, range.to ?? null],
     );
     return rows.map((row) => this.toMissionWithAvailability(row));
   }

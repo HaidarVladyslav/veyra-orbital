@@ -23,7 +23,7 @@ interface CabinStepProps {
 }
 
 function unavailableReason(cabin: Cabin, guestCount: number): string | null {
-  if (cabin.remaining === 0) return 'Sold out'
+  if (cabin.remaining === 0) return 'Fully booked'
   if (guestCount > cabin.maxGuests) return `Fits up to ${pluralize(cabin.maxGuests, 'guest')}`
   if (!cabin.available) return 'Unavailable'
   return null
@@ -47,8 +47,8 @@ export function CabinStep({ mission, guestCount, selected, onGuestCountChange, o
   return (
     <form onSubmit={submit} noValidate>
       <StepHeader
-        title="Pick your cabin"
-        description={`${mission.name} · launches ${formatDate(mission.launchDate)}`}
+        title="Choose your suite"
+        description={`Seven nights from ${formatDate(mission.launchDate)} · ${mission.name}`}
       />
 
       <div className="mb-8 flex items-center justify-between gap-4 rounded-2xl border border-neutral-800 bg-neutral-900 px-5 py-4">
@@ -84,14 +84,14 @@ export function CabinStep({ mission, guestCount, selected, onGuestCountChange, o
       </div>
 
       {cabins.isPending ? (
-        <div className="grid gap-4 md:grid-cols-3" aria-busy="true" aria-label="Loading cabins">
+        <div className="grid gap-4 md:grid-cols-3" aria-busy="true" aria-label="Loading suites">
           {Array.from({ length: 3 }, (_, i) => (
             <Skeleton key={i} className="h-64" />
           ))}
         </div>
       ) : cabins.isError ? (
         <Alert
-          title="We couldn't load the cabins"
+          title="We couldn't load the suites"
           action={
             <Button variant="secondary" onClick={() => cabins.refetch()} loading={cabins.isFetching}>
               Try again
@@ -102,7 +102,7 @@ export function CabinStep({ mission, guestCount, selected, onGuestCountChange, o
         </Alert>
       ) : (
         <fieldset aria-busy={cabins.isPlaceholderData || undefined}>
-          <legend className="sr-only">Cabin</legend>
+          <legend className="sr-only">Suite</legend>
           <div className={`grid gap-4 md:grid-cols-3 ${cabins.isPlaceholderData ? 'opacity-60' : ''}`}>
             {cabins.data.map((cabin) => {
               const reason = unavailableReason(cabin, guestCount)
@@ -127,11 +127,9 @@ export function CabinStep({ mission, guestCount, selected, onGuestCountChange, o
                       {formatMoney(cabin.pricePerGuestCents * guestCount)}
                     </span>
                     <span className="block text-sm text-neutral-500">
-                      {formatMoney(cabin.pricePerGuestCents)} per guest · up to {cabin.maxGuests}
+                      {formatMoney(cabin.pricePerGuestCents)} per guest · up to {pluralize(cabin.maxGuests, 'guest')}
                     </span>
-                    <span className={`mt-2 block text-sm ${reason ? 'text-red-300' : 'text-neutral-400'}`}>
-                      {reason ?? (cabin.remaining <= 2 ? `Only ${cabin.remaining} left` : `${cabin.remaining} available`)}
-                    </span>
+                    <span className="mt-2 block text-sm text-neutral-400">{reason ?? 'Available'}</span>
                   </span>
                 </ChoiceCard>
               )

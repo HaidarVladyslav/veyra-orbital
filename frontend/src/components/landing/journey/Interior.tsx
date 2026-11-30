@@ -134,8 +134,8 @@ const icon = (children: ReactNode) => (
 
 const experiences = [
   {
-    title: 'Spacewalk',
-    body: 'Step outside with a certified guide, tethered above the planet.',
+    title: 'Optional spacewalk',
+    body: 'An optional step outside with a certified guide, tethered above the planet.',
     icon: icon(<><circle cx="12" cy="11" r="7" /><path d="M8.5 11a3.5 3.5 0 0 1 7 0" /><path d="M7 20h10" /></>),
   },
   {
