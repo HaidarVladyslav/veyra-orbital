@@ -23,19 +23,9 @@ saved through its own API.
 
 A walkthrough of the site and one code section (the booking transaction that stops the last suite being sold twice).
 
-<!--
-  WALKTHROUGH VIDEO (MP4, 3–5 min, with voice):
-  1. On github.com, open this README, click the pencil (Edit), and drag the .mp4 into the editor at this spot.
-     GitHub uploads it and inserts a link like https://github.com/user-attachments/assets/<id>
-     On its own line, that link shows as a video player. Free GitHub plans accept videos up to 10 MB:
-     export at 720p with a modest bitrate, or upload to YouTube (unlisted) or Loom and use the line below instead.
-  2. Remove these comment markers.
+[![Watch the walkthrough on YouTube](https://img.youtube.com/vi/A7MERvo6s9g/hqdefault.jpg)](https://www.youtube.com/watch?v=A7MERvo6s9g)
 
-  https://github.com/user-attachments/assets/REPLACE-WITH-VIDEO-ID
-
-  Or, for YouTube/Loom:
-  [▶ Watch the walkthrough (4 min)](https://REPLACE-WITH-VIDEO-LINK)
--->
+**[▶ Watch the walkthrough on YouTube](https://www.youtube.com/watch?v=A7MERvo6s9g)**
 
 What to look for on the live site:
 
