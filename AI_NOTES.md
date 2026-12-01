@@ -67,9 +67,11 @@ The project conventions Claude follows are in [CLAUDE.md](CLAUDE.md).
   sounds in the hero, and three "missions" of 3, 7 and 10 days including a lunar flyby. The brief describes one product,
   a week-long stay aboard a station in low Earth orbit. Reviewing against the brief caught this, and the realignment pass
   replaced it with the Earth-focused hero, the three suites and the 2031 departures.
-- **The live site fell behind the code.** A deploy was skipped because the commit author wasn't linked to the hosting
-  account, so the live frontend served an older build while the API already had the 2031 catalogue. A final check of the
-  live site against `main` caught it.
+- **The live site fell behind the code.** Git had no author email configured, so commits used the machine's local
+  address. Vercel blocked the deploy, and the live frontend kept serving an older build while the API already had the
+  2031 catalogue. I found the blocked deployment in Vercel. Claude's first fix, an empty commit with a GitHub-linked email,
+  was skipped too: Vercel only builds commits that change the `frontend/` root directory. The next real frontend commit
+  deployed, and a check of the live site against `main` confirmed it.
 - **Small accessibility misses.** Lighthouse on the live site flagged grey text just under the 4.5:1 contrast ratio and a
   link that was only distinguishable by colour. Both were fixed, along with a missing early connection to the API host.
 - **A test claims more than it proves.** The "5 bookings at once can't oversell" test runs on PGlite, which has a
@@ -84,7 +86,17 @@ The project conventions Claude follows are in [CLAUDE.md](CLAUDE.md).
   - Section order (station explorer before "Reserve a seat")
   - Asking for hover previews and the FAQ animation
 - Reviewing Claude's plans and results, and accepting, redirecting or rejecting them.
-- Git remote setup, the GitHub repository, and the hosting accounts and configuration (Vercel, Render, Neon,
-  `DATABASE_URL`, `VITE_API_URL`).
+- **The deployment, done by me in the hosting dashboards.** Claude gave step-by-step instructions and then checked each
+  step against the live URLs. The steps were mine:
+  - **GitHub:** created the `veyra-orbital` repository and authenticated the first push.
+  - **Neon:** signed in to the Neon CLI in the browser, so Claude could link the project and pull the connection strings.
+  - **Render (API):** created the free web service from the repo with:
+    - the region next to the database (Ohio, matching Neon's us-east-2)
+    - the build and start commands
+    - the environment variables (`DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `NODE_ENV`, `NODE_VERSION`)
+  - **Vercel (frontend):** imported the repo with `frontend` as the root directory and set `VITE_API_URL` to the Render URL.
+  - **CORS:** changed `CORS_ORIGIN` on Render from `*` to the Vercel domain.
+  - **Blocked deploy:** found the blocked Vercel deployment in the dashboard and reported the author-email error.
+    Claude then set a GitHub-linked commit email for the repo.
 - No code was edited by hand: every commit in the history was made through Claude Code and carries a
   `Co-Authored-By: Claude` line. My part was the requirements, the decisions above, and review.

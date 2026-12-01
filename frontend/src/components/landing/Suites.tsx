@@ -101,7 +101,8 @@ export function Suites() {
               <SuiteArt windows={s.windows} sizeM2={s.sizeM2} />
 
               <div className="mt-6 flex items-baseline justify-between gap-4">
-                <h3 className="font-display text-3xl font-bold">{s.name}</h3>
+                {/* Smaller in the 3-column layout so "Commander Suite" stays on one line beside its size label. */}
+                <h3 className="font-display text-2xl font-bold sm:text-3xl lg:text-xl xl:text-2xl">{s.name}</h3>
                 <span className="font-mono text-xs whitespace-nowrap text-neutral-400">{s.sizeM2} m²</span>
               </div>
               <p className="mt-1 text-sm text-indigo-300">
