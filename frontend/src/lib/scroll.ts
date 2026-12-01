@@ -17,8 +17,16 @@ export function setScrollLocked(value: boolean) {
   else lenis?.start()
 }
 
-/** Smoothly scrolls to `el` via Lenis when active, otherwise natively. */
+const prefersReducedMotion = () =>
+  typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/**
+ * Scrolls to `el`: smoothly via Lenis when active, otherwise natively.
+ * With reduced motion it jumps instead. Lenis only starts without reduced motion, but the
+ * setting can change while the page is open, so it is checked on every call.
+ */
 export function scrollToElement(el: HTMLElement, offset = -24) {
-  if (lenis) lenis.scrollTo(el, { offset })
-  else el.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+  const reduce = prefersReducedMotion()
+  if (lenis) lenis.scrollTo(el, { offset, immediate: reduce })
+  else el.scrollIntoView?.({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
 }
